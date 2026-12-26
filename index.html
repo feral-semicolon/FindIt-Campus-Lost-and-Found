@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt – Campus Lost and Found System | C++ Portfolio Proof</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-code: #0b1120;
+      --border: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --cyan: #06b6d4;
+      --cyan-dim: rgba(6, 182, 212, 0.14);
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+    .brand {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.9rem;
+    }
+    .nav-links a { color: var(--text-muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+    .badge.emerald {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: var(--emerald-dim);
+      color: #6ee7b7;
+    }
+    .badge.cyan {
+      border-color: rgba(6, 182, 212, 0.4);
+      background: var(--cyan-dim);
+      color: #67e8f9;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    h1 span {
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      max-width: 720px;
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary {
+      background: var(--emerald);
+      color: #06281e;
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--cyan); }
+
+    /* Metrics strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin: 36px 0;
+    }
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+    .metric-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    .section-title {
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      max-width: 720px;
+    }
+
+    /* Interactive Terminal */
+    .terminal-wrap {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .terminal-bar {
+      background: #172033;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .dots { display: flex; gap: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ef4444; }
+    .dot.y { background: #f59e0b; }
+    .dot.g { background: #10b981; }
+    .terminal-screen {
+      padding: 18px 20px;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #d1fae5;
+      height: 390px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .terminal-screen .sys { color: #67e8f9; }
+    .terminal-screen .err { color: #fda4af; }
+    .terminal-screen .ok  { color: #6ee7b7; }
+    .terminal-screen .dim { color: #94a3b8; }
+    .terminal-controls {
+      border-top: 1px solid var(--border);
+      background: #111827;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .term-btn {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .term-btn:hover { border-color: var(--emerald); color: #6ee7b7; }
+    .term-input-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .term-input {
+      flex: 1;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      padding: 8px 12px;
+      border-radius: 6px;
+      outline: none;
+    }
+    .term-input:focus { border-color: var(--cyan); }
+
+    /* Cards Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--emerald);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .card p { font-size: 0.9rem; color: var(--text-muted); }
+
+    /* Code block */
+    .code-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .code-header {
+      background: #172033;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    pre.code {
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      max-height: 440px;
+    }
+
+    /* Two-column list */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    ul.clean { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    ul.clean li {
+      position: relative;
+      padding-left: 20px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+    ul.clean li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--emerald);
+    }
+    ul.clean.warn li::before { color: var(--amber); }
+
+    /* Credits table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    th {
+      background: #172033;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    footer {
+      padding: 36px 0 48px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero { padding: 48px 0 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container nav-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>FindIt.cpp</span>
+      </div>
+      <div class="nav-links">
+        <a href="#demo">Live Demo</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#code">Source Code</a>
+        <a href="#limitations">Limitations</a>
+        <a href="#credits">Credits</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="badges">
+        <span class="badge emerald">C++17 Console Application</span>
+        <span class="badge cyan">SZABIST Islamabad · BSSE 1-A</span>
+        <span class="badge">Programming Fundamentals Lab</span>
+        <span class="badge">Local File Persistence</span>
+      </div>
+      <h1>FindIt – <span>Campus Lost &amp; Found System</span></h1>
+      <p class="hero-sub">
+        A menu-driven C++ console application built to help campus staff register found property, search records, track claim/return workflows, and persist data locally between runs. Developed honestly within first-semester Programming Fundamentals scope—no fake database or web claims.
+      </p>
+      <div class="hero-actions">
+        <a href="#demo" class="btn btn-primary">▶ Try Interactive Terminal</a>
+        <a href="#code" class="btn btn-secondary">&lt;/&gt; Inspect C++ Source</a>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-val">100</div>
+          <div class="metric-label">Max Item Records (Array of Structs)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">9</div>
+          <div class="metric-label">Menu-Driven Staff Operations</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">3 × 3</div>
+          <div class="metric-label">2D Array Category/Status Matrix</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">.txt</div>
+          <div class="metric-label">Local Persistence (findit_records.txt)</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="demo">
+    <div class="container">
+      <h2 class="section-title">Interactive Console Simulation</h2>
+      <p class="section-desc">
+        Mirrors the exact 9-option menu, validation rules (digits-only registration numbers, letters-only department codes), pointer-based status transitions (<code>Available → Claimed → Returned</code>), and 3×3 summary table from <code>FindIt_Final.cpp</code>. Pre-loaded with 3 sample campus records.
+      </p>
+
+      <div class="terminal-wrap">
+        <div class="terminal-bar">
+          <div class="dots">
+            <span class="dot r"></span>
+            <span class="dot y"></span>
+            <span class="dot g"></span>
+          </div>
+          <span>findit_final.exe — console simulation</span>
+          <button class="term-btn" onclick="resetDemo()">Reset Sample Data</button>
+        </div>
+        <div id="termScreen" class="terminal-screen"></div>
+        <div class="terminal-controls">
+          <button class="term-btn" onclick="runChoice(1)">1. Register</button>
+          <button class="term-btn" onclick="runChoice(2)">2. View All</button>
+          <button class="term-btn" onclick="runChoice(3)">3. Search</button>
+          <button class="term-btn" onclick="runChoice(4)">4. Check ID</button>
+          <button class="term-btn" onclick="runChoice(5)">5. Claim</button>
+          <button class="term-btn" onclick="runChoice(6)">6. Return</button>
+          <button class="term-btn" onclick="runChoice(7)">7. Sort</button>
+          <button class="term-btn" onclick="runChoice(8)">8. Summary</button>
+          <button class="term-btn" onclick="runChoice(9)">9. Save &amp; Exit</button>
+          <div class="term-input-row">
+            <input id="termInput" class="term-input" type="text" placeholder="Type choice (1–9) or answer prompt, then press Enter..." />
+            <button class="btn btn-primary" style="padding: 8px 16px;" onclick="submitInput()">Enter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <div class="container">
+      <h2 class="section-title">Course Alignment &amp; Architecture</h2>
+      <p class="section-desc">
+        Extended from a single-record midterm prototype into a modular multi-record system aligned with every post-midterm topic in the Programming Fundamentals course plan.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-tag">Week 9 · Functions</span>
+          <h3>Modular Operations</h3>
+          <p>Menu actions are separated into focused functions (<code>registerItem</code>, <code>searchItem</code>, <code>claimItem</code>, <code>returnItem</code>, <code>sortItems</code>, <code>showSummary</code>) rather than living inside <code>main()</code>.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">Week 10 &amp; 13 · Arrays &amp; Structs</span>
+          <h3>Array of Item Structures</h3>
+          <p>Stores up to <code>MAX_ITEMS = 100</code> complete <code>Item</code> structs holding ID, name, description, category, location, date, status, and claimant details.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">Week 11 &amp; 12 · Search, Sort &amp; Strings</span>
+          <h3>Linear Search &amp; Bubble Sort</h3>
+          <p>Case-insensitive partial-name linear search via <code>lowerText()</code>, plus alphabetical bubble sorting across the collection.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">Week 14 · Pointers</span>
+          <h3>Pointer-Based Updates</h3>
+          <p><code>updateStatus(Item *item, const string &amp;newStatus)</code> uses the arrow operator (<code>-&gt;</code>) to safely update a selected record's status without dynamic memory.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">Week 11 · 2D Arrays</span>
+          <h3>3×3 Status Summary Matrix</h3>
+          <p><code>summary[3][3]</code> tallies counts across <em>Electronics, Documents, Other</em> against <em>Available, Claimed, Returned</em>.</p>
+        </div>
+        <div class="card">
+          <span class="card-tag">Week 15 · File Handling</span>
+          <h3>Local Text Persistence</h3>
+          <p><code>ofstream</code> saves and <code>ifstream</code> reloads records line-by-line from <code>findit_records.txt</code> so data persists across program runs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="code">
+    <div class="container">
+      <h2 class="section-title">Key Source Excerpt (<code>FindIt_Final.cpp</code>)</h2>
+      <p class="section-desc">
+        Core data structure, pointer-based status helper, and 2D-array summary logic from the submitted C++17 implementation.
+      </p>
+
+      <div class="code-box">
+        <div class="code-header">
+          <span>FindIt_Final.cpp — C++17 excerpt</span>
+          <button class="term-btn" onclick="copyCode()" id="copyBtn">Copy Code</button>
+        </div>
+        <pre class="code" id="codeSnippet">struct Item {
+    int id;
+    string name, description, category, location, dateFound;
+    string status, claimantName, claimantRegNo, claimantDepartment;
+};
+
+void updateStatus(Item *item, const string &amp;newStatus) {
+    if (item != NULL) item-&gt;status = newStatus;
+}
+
+void showSummary(const Item items[], int count) {
+    // Rows: category (Electronics, Documents, Other); columns: Available, Claimed, Returned.
+    int summary[3][3] = {};
+    for (int i = 0; i &lt; count; i++) {
+        int row = 2;
+        string category = lowerText(items[i].category);
+        if (category == "electronics") row = 0;
+        else if (category == "documents") row = 1;
+
+        int col = 0;
+        if (items[i].status == "Claimed") col = 1;
+        else if (items[i].status == "Returned") col = 2;
+        summary[row][col]++;
+    }
+
+    cout &lt;&lt; "
+Category       Available  Claimed  Returned
+";
+    string names[3] = {"Electronics", "Documents", "Other"};
+    for (int r = 0; r &lt; 3; r++)
+        cout &lt;&lt; left &lt;&lt; setw(15) &lt;&lt; names[r] &lt;&lt; setw(11) &lt;&lt; summary[r][0]
+             &lt;&lt; setw(9) &lt;&lt; summary[r][1] &lt;&lt; summary[r][2] &lt;&lt; "
+";
+    cout &lt;&lt; "Total records: " &lt;&lt; count &lt;&lt; "
+";
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="limitations">
+    <div class="container">
+      <h2 class="section-title">Honest Scope, Limitations &amp; Roadmap</h2>
+      <p class="section-desc">
+        Credible academic proof means stating clearly what the program <em>does not</em> do alongside what could come next in future courses.
+      </p>
+
+      <div class="two-col">
+        <div class="card">
+          <h3 style="margin-bottom: 12px; color: var(--amber);">Current Limitations</h3>
+          <ul class="clean warn">
+            <li>Fixed 100-record cap due to a static array of structs.</li>
+            <li>Local text file (<code>findit_records.txt</code>); not suited for multi-user or simultaneous access.</li>
+            <li>No user login, role-based access control, encryption, or audit logs.</li>
+            <li>Date field is stored as free text without calendar format enforcement.</li>
+            <li>Raw line-based file saving means multi-line manual edits can break parsing.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom: 12px; color: var(--emerald);">Future Improvements</h3>
+          <ul class="clean">
+            <li>Replace the fixed array with a relational database (SQL Server / PostgreSQL) or dynamic vectors.</li>
+            <li>Build a web interface with staff authentication and role-based permissions.</li>
+            <li>Add strict date validation and structured JSON/CSV serialization.</li>
+            <li>Implement ownership verification logs and automated claim notifications.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="credits" style="border-bottom: none;">
+    <div class="container">
+      <h2 class="section-title">Project Team &amp; Academic Credits</h2>
+      <p class="section-desc">
+        Submitted for <strong>Programming Fundamentals Lab</strong> · Department of Computer Science, BSSE 1-A · <strong>SZABIST University, Islamabad</strong>.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Role / Registration No.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Raheel Yaseen</strong></td>
+            <td>Group Member · <code>2680128</code></td>
+          </tr>
+          <tr>
+            <td><strong>Ayan Adnan</strong></td>
+            <td>Group Member · <code>2680101</code></td>
+          </tr>
+          <tr>
+            <td><strong>Saad Qureshi</strong></td>
+            <td>Group Member · <code>2680125</code></td>
+          </tr>
+          <tr>
+            <td><strong>Syed Haseeb Amjad</strong></td>
+            <td>Course Instructor (Programming Fundamentals Lab)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      FindIt – Campus Lost and Found System · First-Semester C++ Console Project Proof · SZABIST Islamabad (BSSE 1-A)
+    </div>
+  </footer>
+
+  <script>
+    const MAX_ITEMS = 100;
+    let items = [];
+    let state = { mode: "menu", step: 0, temp: {}, targetIdx: -1 };
+
+    const screen = document.getElementById("termScreen");
+    const inputEl = document.getElementById("termInput");
+
+    function initialData() {
+      return [
+        {
+          id: 1,
+          name: "Black Casio Calculator",
+          description: "fx-991EX found under desk 4",
+          category: "Electronics",
+          location: "Room 204",
+          dateFound: "2026-12-10",
+          status: "Available",
+          claimantName: "",
+          claimantRegNo: "",
+          claimantDepartment: ""
+        },
+        {
+          id: 2,
+          name: "Student ID Card",
+          description: "SZABIST blue lanyard attached",
+          category: "Documents",
+          location: "Library Entrance",
+          dateFound: "2026-12-12",
+          status: "Claimed",
+          claimantName: "Ali Raza",
+          claimantRegNo: "2680199",
+          claimantDepartment: "BSSE"
+        },
+        {
+          id: 3,
+          name: "Stainless Water Bottle",
+          description: "Matte black 750ml bottle",
+          category: "Other",
+          location: "Cafeteria",
+          dateFound: "2026-12-14",
+          status: "Returned",
+          claimantName: "Sara Khan",
+          claimantRegNo: "2680142",
+          claimantDepartment: "BSCS"
+        }
+      ];
+    }
+
+    function print(text, cls = "") {
+      const span = document.createElement("span");
+      if (cls) span.className = cls;
+      span.textContent = text + "\n";
+      screen.appendChild(span);
+      screen.scrollTop = screen.scrollHeight;
+    }
+
+    function hasVisibleText(v) { return v.trim().length > 0; }
+    function digitsOnly(v) { return /^\d+$/.test(v); }
+    function lettersOnly(v) { return /^[A-Za-z]+$/.test(v); }
+    function lowerText(v) { return v.toLowerCase(); }
+
+    function showMenu() {
+      print("\n========== FINDIT MENU ==========", "sys");
+      print("1. Register found item");
+      print("2. View all records");
+      print("3. Search item");
+      print("4. Check item status");
+      print("5. Claim item");
+      print("6. Mark item as returned");
+      print("7. Sort records by item name");
+      print("8. View record summary");
+      print("9. Save and exit");
+      print("Enter choice: ", "dim");
+    }
+
+    function printItem(item) {
+      print(`\nID: ${item.id}`);
+      print(`Name: ${item.name}`);
+      print(`Description: ${item.description}`);
+      print(`Category: ${item.category}`);
+      print(`Location: ${item.location}`);
+      print(`Date: ${item.dateFound}`);
+      print(`Status: ${item.status}`, item.status === "Available" ? "ok" : "sys");
+      if (item.status !== "Available") {
+        print(`Claimant: ${item.claimantName} | Reg: ${item.claimantRegNo} | Department: ${item.claimantDepartment}`);
+      }
+    }
+
+    function resetDemo() {
+      items = initialData();
+      state = { mode: "menu", step: 0, temp: {}, targetIdx: -1 };
+      screen.innerHTML = "";
+      print("FINDIT - CAMPUS LOST AND FOUND SYSTEM", "ok");
+      print(`${items.length} record(s) loaded from findit_records.txt (simulated).`, "dim");
+      showMenu();
+    }
+
+    function runChoice(c) {
+      if (state.mode !== "menu") {
+        state = { mode: "menu", step: 0, temp: {}, targetIdx: -1 };
+      }
+      print(`> ${c}`, "dim");
+      handleMenuChoice(String(c));
+    }
+
+    function submitInput() {
+      const val = inputEl.value;
+      inputEl.value = "";
+      print(`> ${val}`, "dim");
+
+      if (state.mode === "menu") {
+        handleMenuChoice(val.trim());
+      } else if (state.mode === "register") {
+        handleRegister(val);
+      } else if (state.mode === "search") {
+        if (!hasVisibleText(val)) { print("Search text is required.", "err"); }
+        else {
+          const matches = items.filter(i => lowerText(i.name).includes(lowerText(val)));
+          if (matches.length === 0) print("No matching item found.", "err");
+          else matches.forEach(printItem);
+        }
+        state.mode = "menu"; showMenu();
+      } else if (state.mode === "check") {
+        const id = parseInt(val.trim(), 10);
+        const item = items.find(i => i.id === id);
+        if (!digitsOnly(val.trim()) || !item) print("Record not found or invalid ID.", "err");
+        else printItem(item);
+        state.mode = "menu"; showMenu();
+      } else if (state.mode === "claim") {
+        handleClaim(val);
+      } else if (state.mode === "return") {
+        const id = parseInt(val.trim(), 10);
+        const idx = items.findIndex(i => i.id === id);
+        if (!digitsOnly(val.trim()) || idx === -1) print("Record not found or invalid ID.", "err");
+        else if (items[idx].status !== "Claimed") print("Only a claimed item can be marked as returned.", "err");
+        else {
+          items[idx].status = "Returned";
+          print(`Item marked as returned to ${items[idx].claimantName}.`, "ok");
+        }
+        state.mode = "menu"; showMenu();
+      }
+    }
+
+    function handleMenuChoice(raw) {
+      const c = Number(raw);
+      if (!digitsOnly(raw) || c < 1 || c > 9) {
+        print("Invalid choice. Enter a number from 1 to 9.", "err");
+        showMenu();
+        return;
+      }
+      if (c === 1) {
+        if (items.length >= MAX_ITEMS) { print("Record limit reached.", "err"); showMenu(); return; }
+        state = { mode: "register", step: 1, temp: {}, targetIdx: -1 };
+        print("Item name: ", "sys");
+      } else if (c === 2) {
+        if (items.length === 0) print("No records available.", "err");
+        else items.forEach(printItem);
+        showMenu();
+      } else if (c === 3) {
+        state = { mode: "search", step: 0, temp: {}, targetIdx: -1 };
+        print("Enter item name or part of name: ", "sys");
+      } else if (c === 4) {
+        state = { mode: "check", step: 0, temp: {}, targetIdx: -1 };
+        print("Enter item ID: ", "sys");
+      } else if (c === 5) {
+        state = { mode: "claim", step: 1, temp: {}, targetIdx: -1 };
+        print("Enter item ID to claim: ", "sys");
+      } else if (c === 6) {
+        state = { mode: "return", step: 0, temp: {}, targetIdx: -1 };
+        print("Enter item ID to return: ", "sys");
+      } else if (c === 7) {
+        for (let i = 0; i < items.length - 1; i++) {
+          for (let j = 0; j < items.length - i - 1; j++) {
+            if (lowerText(items[j].name) > lowerText(items[j + 1].name)) {
+              const t = items[j]; items[j] = items[j + 1]; items[j + 1] = t;
+            }
+          }
+        }
+        print("Records sorted alphabetically by item name.", "ok");
+        showMenu();
+      } else if (c === 8) {
+        const s = [[0,0,0],[0,0,0],[0,0,0]];
+        items.forEach(item => {
+          const cat = lowerText(item.category);
+          const r = cat === "electronics" ? 0 : (cat === "documents" ? 1 : 2);
+          const col = item.status === "Claimed" ? 1 : (item.status === "Returned" ? 2 : 0);
+          s[r][col]++;
+        });
+        print("\nCategory       Available  Claimed  Returned", "sys");
+        const names = ["Electronics", "Documents", "Other"];
+        for (let r = 0; r < 3; r++) {
+          print(names[r].padEnd(15) + String(s[r][0]).padEnd(11) + String(s[r][1]).padEnd(9) + s[r][2]);
+        }
+        print(`Total records: ${items.length}`, "ok");
+        showMenu();
+      } else if (c === 9) {
+        print("Records saved to findit_records.txt (simulated). Goodbye.", "ok");
+        showMenu();
+      }
+    }
+
+    function handleRegister(val) {
+      if (state.step === 1) {
+        if (!hasVisibleText(val)) { print("Name is required.", "err"); state.mode = "menu"; showMenu(); return; }
+        state.temp.name = val.trim(); state.step = 2; print("Description: ", "sys");
+      } else if (state.step === 2) {
+        state.temp.description = hasVisibleText(val) ? val.trim() : "Not provided";
+        state.step = 3; print("Category (Electronics/Documents/Other): ", "sys");
+      } else if (state.step === 3) {
+        state.temp.category = hasVisibleText(val) ? val.trim() : "Other";
+        state.step = 4; print("Found location: ", "sys");
+      } else if (state.step === 4) {
+        if (!hasVisibleText(val)) { print("Location is required.", "err"); state.mode = "menu"; showMenu(); return; }
+        state.temp.location = val.trim(); state.step = 5; print("Date found (YYYY-MM-DD): ", "sys");
+      } else if (state.step === 5) {
+        if (!hasVisibleText(val)) { print("Date is required.", "err"); state.mode = "menu"; showMenu(); return; }
+        const maxId = items.reduce((m, i) => Math.max(m, i.id), 0);
+        const newItem = {
+          id: maxId + 1,
+          name: state.temp.name,
+          description: state.temp.description,
+          category: state.temp.category,
+          location: state.temp.location,
+          dateFound: val.trim(),
+          status: "Available",
+          claimantName: "", claimantRegNo: "", claimantDepartment: ""
+        };
+        items.push(newItem);
+        print(`Record added. Item ID: ${newItem.id}`, "ok");
+        state.mode = "menu"; showMenu();
+      }
+    }
+
+    function handleClaim(val) {
+      if (state.step === 1) {
+        const id = parseInt(val.trim(), 10);
+        const idx = items.findIndex(i => i.id === id);
+        if (!digitsOnly(val.trim()) || idx === -1) { print("Record not found or invalid ID.", "err"); state.mode = "menu"; showMenu(); return; }
+        if (items[idx].status !== "Available") { print("Only available items can be claimed.", "err"); state.mode = "menu"; showMenu(); return; }
+        state.targetIdx = idx; state.step = 2; print("Student name: ", "sys");
+      } else if (state.step === 2) {
+        state.temp.claimantName = val.trim(); state.step = 3; print("Registration number (digits only): ", "sys");
+      } else if (state.step === 3) {
+        state.temp.claimantRegNo = val.trim(); state.step = 4; print("Department code (letters only): ", "sys");
+      } else if (state.step === 4) {
+        const dept = val.trim();
+        if (!hasVisibleText(state.temp.claimantName) || !digitsOnly(state.temp.claimantRegNo) || !lettersOnly(dept)) {
+          print("Invalid claimant details. Claim not recorded.", "err");
+        } else {
+          items[state.targetIdx].claimantName = state.temp.claimantName;
+          items[state.targetIdx].claimantRegNo = state.temp.claimantRegNo;
+          items[state.targetIdx].claimantDepartment = dept;
+          items[state.targetIdx].status = "Claimed";
+          print("Claim recorded. Staff must verify ownership before return.", "ok");
+        }
+        state.mode = "menu"; showMenu();
+      }
+    }
+
+    function copyCode() {
+      const text = document.getElementById("codeSnippet").innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = "Copy Code", 1500);
+      });
+    }
+
+    inputEl.addEventListener("keydown", e => { if (e.key === "Enter") submitInput(); });
+    resetDemo();
+  </script>
+</body>
+</html>
